@@ -2,8 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-// CORRECTION DANS lib/card3.dart
-// Si task.dart est dans lib/models/
 import '../models/task.dart'; 
 import 'detail.dart'; 
 
@@ -13,7 +11,7 @@ class PostTask {
   final String title;
   final String description; // Utiliser 'body' de l'API comme description
 
-  PostTask({
+  const PostTask({
     required this.id,
     required this.title,
     required this.description,
@@ -32,7 +30,7 @@ class PostTask {
     return Task(
       id: id,
       title: title,
-      tags: ['API'], // Tag par défaut
+      tags: const ['API'], // Tag par défaut
       nbhours: 1, // Valeur par défaut
       difficulty: 1, // Valeur par défaut
       description: description,
@@ -41,8 +39,8 @@ class PostTask {
   }
 }
 
-
 class Ecran3 extends StatefulWidget {
+  // ✅ CORRECTION: Ajout du constructeur const
   const Ecran3({super.key});
 
   @override
@@ -59,27 +57,25 @@ class _Ecran3State extends State<Ecran3> {
     futurePostTasks = fetchPostTasks();
   }
 
-  // Fonction pour effectuer la requête HTTP et désérialiser le JSON
+  // Fonction asynchrone pour effectuer la requête HTTP
   Future<List<PostTask>> fetchPostTasks() async {
-    // Utilisation de l'API /posts pour avoir plus de champs pour la description
     final response = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/posts'));
 
     if (response.statusCode == 200) {
-      // Si le serveur retourne un code 200 OK, analyse le JSON
-      List jsonResponse = jsonDecode(response.body);
-      return jsonResponse.map((item) => PostTask.fromJson(item)).toList();
+      // Si le serveur retourne un code 200 OK, parse le JSON
+      List jsonResponse = json.decode(response.body);
+      return jsonResponse.map((data) => PostTask.fromJson(data)).toList();
     } else {
-      // Si la réponse n'est pas OK, lance une exception
-      throw Exception('Failed to load tasks from API');
+      // Sinon, lance une exception
+      throw Exception('Failed to load posts');
     }
   }
 
-  // Fonction de navigation
+  // Navigation vers l'écran de détail
   void _navigateToDetail(Task task) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        // CORRECTION 3: Utiliser la classe 'Detail' à la place de 'TaskDetailScreen'
         builder: (context) => Detail(task: task),
       ),
     );
@@ -88,15 +84,11 @@ class _Ecran3State extends State<Ecran3> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ecran 3 - API Tasks'),
-        backgroundColor: Colors.lightGreenAccent,
-      ),
       body: FutureBuilder<List<PostTask>>(
         future: futurePostTasks,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            // Afficher un indicateur de chargement pendant l'attente
+            // Afficher un indicateur de chargement en attente
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
             // Afficher une erreur si la requête échoue

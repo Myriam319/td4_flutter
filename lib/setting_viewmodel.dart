@@ -1,13 +1,12 @@
 // Fichier: lib/setting_viewmodel.dart
 
 import 'package:flutter/foundation.dart';
-import 'setting_repository.dart'; // Importez votre repository
+import 'setting_repository.dart'; // Assurez-vous d'avoir ce fichier
 
 class SettingViewModel extends ChangeNotifier {
   late bool _isDark;
   late SettingRepository _settingRepository;
 
-  // Getter : utilisé par le Material App pour lire l'état actuel du thème
   bool get isDark => _isDark;
 
   SettingViewModel() {
@@ -16,15 +15,13 @@ class SettingViewModel extends ChangeNotifier {
     getSettings();
   }
 
-  // Setter : utilisé par le bouton du thème pour modifier l'état
+  // Setter : Modifie l'état et le notifie
   set isDark(bool value) {
     _isDark = value;
     _settingRepository.saveSettings(value);
-    // 💡 Déclenche la reconstruction de tous les widgets qui 'écoutent' ce ViewModel
     notifyListeners();
   }
 
-  // Charge l'état sauvegardé au démarrage de l'application
   void getSettings() async {
     _isDark = await _settingRepository.getSettings();
     notifyListeners();

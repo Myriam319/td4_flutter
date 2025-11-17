@@ -1,7 +1,6 @@
-// Fichier: lib/models/task.dart (Modification du modèle Task)
+// Fichier: lib/models/task.dart
 
 import 'package:flutter/material.dart';
-// Autres imports si nécessaires...
 
 class Task {
   final int id;
@@ -12,63 +11,58 @@ class Task {
   final String description;
   final Color color;
 
-  // 💡 NOUVEAU : Attribut statique pour l'auto-incrémentation de l'ID
   static int nb = 0; 
 
-  Task({
+  // ✅ Constructeur const (bonne pratique)
+  const Task({
     required this.id,
     required this.title,
     required this.tags,
     required this.nbhours,
     required this.difficulty,
     required this.description,
-    required this.color,
+    this.color = Colors.blueGrey, 
   });
 
-  // 💡 NOUVEAU : Factory pour créer une nouvelle tâche auto-incrémentée
+  // 💡 AJOUT/VÉRIFICATION: Factory pour la création depuis JSON (nécessaire pour card2.dart)
+  factory Task.fromJson(Map<String, dynamic> json) {
+    // Les valeurs par défaut sont ajoutées au cas où les champs JSON seraient manquants
+    return Task(
+      id: json['id'] as int? ?? 0,
+      title: json['title'] as String? ?? 'No Title',
+      tags: List<String>.from(json['tags'] ?? []),
+      nbhours: json['nbhours'] as int? ?? 1,
+      difficulty: json['difficulty'] as int? ?? 1,
+      description: json['description'] as String? ?? 'No description',
+      // Tente de récupérer la couleur par défaut si elle existe, sinon utilise une couleur par défaut
+      color: Colors.blueGrey, 
+    );
+  }
+  
   factory Task.newTask() {
-    // Incrémente le compteur statique pour obtenir un nouvel ID
     nb++; 
     return Task(
       id: nb, 
       title: 'title $nb', 
       tags: ['tags $nb'], 
       nbhours: nb, 
-      difficulty: nb % 5, // Difficulté cyclique de 0 à 4 (ou 1 à 5 si nb % 5 + 1)
+      difficulty: nb % 5 + 1,
       description: 'description $nb',
-      color: Colors.blueGrey, // Couleur par défaut
-    );
-  }
-
-  // Assurez-vous que vos autres factories (fromJson, generateTask, etc.) sont toujours présentes.
-
-  // Exemple de factory fromJson si vous l'utilisez
-  factory Task.fromJson(Map<String, dynamic> json) {
-    // ... implémentation existante pour charger depuis JSON ...
-    // NOTE: Si vous générez des tâches via newTask(), assurez-vous de gérer 
-    // l'initialisation de 'nb' si vous chargez des données existantes.
-    return Task(
-      id: json['id'],
-      title: json['title'],
-      tags: List<String>.from(json['tags'] ?? []),
-      nbhours: json['nbhours'] ?? 1,
-      difficulty: json['difficulty'] ?? 1,
-      description: json['description'] ?? '',
-      color: Colors.blueGrey, // À adapter selon la couleur dans le JSON
+      color: Colors.blueGrey, 
     );
   }
   
-  // Exemple de méthode statique pour générer une liste de tâches
   static List<Task> generateTask(int count) {
+      nb = 0;
       return List.generate(count, (index) {
-          nb = index + 1; // Optionnel : réinitialiser nb pour la génération simple
+          nb++;
           return Task(
               id: nb,
-              title: 'Tâche locale $nb',
+              title: 'Tâche générée $nb',
               tags: ['Tag A', 'Tag ${nb % 3}'],
               nbhours: (nb * 2) % 10 + 1,
               difficulty: nb % 5 + 1,
-              description: 'Ceci est la description de la tâche locale numéro $nb.',
+              description: 'Ceci est la description de la tâche générée numéro $nb.',
               color: [Colors.red, Colors.blue, Colors.green, Colors.yellow, Colors.purple][nb % 5],
           );
       });

@@ -1,10 +1,9 @@
 // Fichier: lib/task_viewmodel.dart
 
 import 'package:flutter/material.dart';
-import 'models/task.dart'; // Importez votre classe Task
+import 'models/task.dart'; 
 
 class TaskViewModel extends ChangeNotifier {
-  // Utilisez la bonne classe/type pour la liste (List<Task> est préférable à List)
   late List<Task> liste; 
 
   TaskViewModel() {
@@ -16,11 +15,23 @@ class TaskViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // NOUVELLE MÉTHODE : Édition d'une tâche
+  void editTask(Task updatedTask) {
+    final index = liste.indexWhere((task) => task.id == updatedTask.id);
+    if (index != -1) {
+      liste[index] = updatedTask; 
+      notifyListeners();
+    }
+  }
+
+  // NOUVELLE MÉTHODE : Suppression d'une tâche
+  void deleteTask(int taskId) {
+    liste.removeWhere((task) => task.id == taskId);
+    notifyListeners();
+  }
+
   void generateTasks() {
-    // 💡 Appelle la méthode statique que vous avez ajoutée à la classe Task
     liste = Task.generateTask(50); 
     notifyListeners();
   }
-  
-  // Vous pourriez ajouter d'autres méthodes ici (deleteTask, updateTask, etc.)
 }

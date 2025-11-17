@@ -1,18 +1,18 @@
-// Fichier: lib/UI/card4.dart (mis à jour avec Provider - context.watch/read)
+// Fichier: lib/UI/card4.dart (EcranSettings)
 
 import 'package:flutter/material.dart';
 import 'package:settings_ui/settings_ui.dart';
-import 'package:provider/provider.dart'; // Importez Provider
+import 'package:provider/provider.dart';
 import 'mytheme.dart';
-import '../setting_viewmodel.dart'; // Importez le ViewModel
+import '../setting_viewmodel.dart'; 
 
-// Converti en StatelessWidget : l'état est maintenant géré par le ViewModel
-class EcranSettings extends StatelessWidget {
+class EcranSettings extends StatelessWidget { 
+  // ✅ AJOUT DE const
   const EcranSettings({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // 💡 context.watch() : Écoute les changements dans le ViewModel pour mettre à jour l'UI (le switch)
+    // context.watch() pour lire l'état du thème
     final isDark = context.watch<SettingViewModel>().isDark; 
 
     return Center(
@@ -30,11 +30,9 @@ class EcranSettings extends StatelessWidget {
             title: const Text('Theme'),
             tiles: [
               SettingsTile.switchTile(
-                // Utilise l'état lu du ViewModel
                 initialValue: isDark, 
-                // 💡 context.read() : Accède au ViewModel pour appeler une méthode (modifier l'état)
-                // sans déclencher une reconstruction de ce widget.
                 onToggle: (bool value) {
+                  // context.read() pour appeler l'action de modification
                   context.read<SettingViewModel>().isDark = value;
                 },
                 title: const Text('Dark mode'),

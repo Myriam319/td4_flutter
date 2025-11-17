@@ -1,23 +1,29 @@
+// Fichier: lib/UI/home.dart
+
 import 'package:flutter/material.dart';
 import 'card1.dart';
 import 'card2.dart';
 import 'card3.dart';
-import 'card4.dart'; // NOUVEL IMPORT pour EcranSettings
+import 'card4.dart'; // EcranSettings
+import 'add_task.dart'; // Le fichier contient maintenant la classe TaskFormScreen
 
 class Home extends StatefulWidget {
+  //  AJOUT DE const
+  const Home({super.key});
+
   @override
-  _HomeState createState() => _HomeState();
+  State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
   int _selectedIndex = 0;
 
-  // AJOUT de EcranSettings() à la liste des pages
+
   static List<Widget> pages = <Widget>[
-    Ecran1(), 
-    Ecran2(), 
-    Ecran3(), 
-    EcranSettings(), // La quatrième page
+    const Ecran1(), 
+    const Ecran2(), 
+    const Ecran3(), 
+    const EcranSettings(), 
   ];
 
   void _onItemTapped(int index) {
@@ -36,6 +42,24 @@ class _HomeState extends State<Home> {
         ),
       ),
       body: pages[_selectedIndex],
+      
+      //  Le FloatingActionButton navigue vers TaskFormScreen
+      floatingActionButton: _selectedIndex == 0 
+          ? FloatingActionButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    // Utilise TaskFormScreen sans argument pour un AJOUT
+                    // (TaskFormScreen est la nouvelle classe dans add_task.dart)
+                    builder: (context) => const TaskFormScreen(),
+                  ),
+                );
+              },
+              child: const Icon(Icons.add),
+            )
+          : const SizedBox.shrink(), 
+      
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: Theme.of(context).textSelectionTheme.selectionColor,
         currentIndex: _selectedIndex,
@@ -44,7 +68,6 @@ class _HomeState extends State<Home> {
           BottomNavigationBarItem(icon: Icon(Icons.article), label: 'Card1'),
           BottomNavigationBarItem(icon: Icon(Icons.article), label: 'Card2'),
           BottomNavigationBarItem(icon: Icon(Icons.article), label: 'Card3'),
-          // AJOUT DU QUATRIÈME BOUTON de navigation
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),

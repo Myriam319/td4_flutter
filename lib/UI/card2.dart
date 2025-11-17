@@ -1,11 +1,16 @@
+// Fichier: lib/UI/card2.dart
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
-import '../models/task.dart';
+import '../models/task.dart'; // ✅ Import du modèle Task
 import 'detail.dart';
 
 class Ecran2 extends StatefulWidget {
+  // ✅ CORRECTION: Ajout du constructeur const
+  const Ecran2({super.key});
+
   @override
   _Ecran2State createState() => _Ecran2State();
 }
@@ -26,11 +31,12 @@ class _Ecran2State extends State<Ecran2> {
     // Décoder en Map<String,dynamic>
     final Map<String, dynamic> jsonData = json.decode(jsonString);
 
-    // Extraire la liste des tâches
+    // Extraire la liste des tâches (qui est une List<dynamic>)
     final List<dynamic> tasksList = jsonData['tasks'];
 
-    // Transformer chaque élément en Task
-    return tasksList.map((e) => Task.fromJson(e)).toList();
+    // Transformer chaque élément en Task via la factory Task.fromJson
+    // ✅ CORRECTION : Le type est maintenant List<Task> grâce à Task.fromJson
+    return tasksList.map((e) => Task.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   @override
@@ -54,12 +60,10 @@ class _Ecran2State extends State<Ecran2> {
               color: task.color.withOpacity(0.2),
               margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               child: ListTile(
-                // Ajout de l'événement onTap pour la navigation
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      // Ouverture de l'écran Detail en passant l'objet task
                       builder: (context) => Detail(task: task),
                     ),
                   );
